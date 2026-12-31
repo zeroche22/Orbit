@@ -178,7 +178,9 @@ struct Spark: View {
                 for i in 0..<30 {
                     let index = i+values.count-30
                     let value = index < 0 ? 0 : values[index]
-                    let point = CGPoint(x:CGFloat(i)*size.width/29,y:(size.height-2)*(1-min(1,value/peak))+1)
+                    let fraction = CGFloat(min(1, value / peak))
+                    let point = CGPoint(x: CGFloat(i) * size.width / CGFloat(29),
+                                        y: (size.height - 2) * (1 - fraction) + 1)
                     if i == 0 { path.move(to:point) } else { path.addLine(to:point) }
                 }
             }
