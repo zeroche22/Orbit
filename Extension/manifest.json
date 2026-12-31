@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Orbit for YouTube Music",
+  "version": "1.2",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAti6k7KG/+lQEE39nklEo1claPnLWjGONURUBxeQlMWepMMuNNr/EriP5HxLtbgckGshZfmQ96YmN2i3qVyc+urmNlFJ7617kSZx4wtff5bct9pwa8kZQAktBwwEIwS3if2hifd8T+kJT/oeEuKheJvb/R6mIY4W5Vik1Cg8mSNJv9BcIaFGHf4p+5xu1YOuELE5bWiuZI+mLhCHmRQhzczUiHmKHoPWWVLlfIbBbPb4FwQASHL5iWhvxP9OeJcC1CqFm2MY2t1Aw9NeUE/B6NMyoAZbejvjVObQYRDSY2sGc3YhdIl3jo99NoeM8+i2VyE9GoB5aXDhANjlnXd5yUQIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "player.js"
+      ]
+    }
+  ]
+}
