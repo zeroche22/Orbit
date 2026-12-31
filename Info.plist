@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleIdentifier</key><string>local.zero.OrbitIsland</string>
 <key>CFBundleName</key><string>Orbit</string>
 <key>CFBundleExecutable</key><string>Orbit</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>12</string>
-<key>CFBundleShortVersionString</key><string>0.9.3</string>
+<key>CFBundleVersion</key><string>13</string>
+<key>CFBundleShortVersionString</key><string>0.9.4</string>
 <key>LSUIElement</key><true/>
-<key>NSAudioCaptureUsageDescription</key><string>Orbit анализирует частоты звука плеера для эквалайзера. Звук не сохраняется.</string>
-<key>NSAppleEventsUsageDescription</key><string>Orbit получает названия треков и обложки из плеера или вкладок YouTube для отображения в плеере.</string>
+<key>NSAudioCaptureUsageDescription</key><string>Orbit analyzes audio frequencies for the visualizer without saving audio.</string>
+<key>NSAppleEventsUsageDescription</key><string>Orbit reads song titles and artwork from media players and YouTube tabs.</string>
 </dict></plist>

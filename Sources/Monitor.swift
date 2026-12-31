@@ -107,7 +107,7 @@ struct Metrics {
         var size = MemoryLayout.size(ofValue:boot)
         if sysctlbyname("kern.boottime",&boot,&size,nil,0) == 0 {
             let minutes = max(0,Int(Date().timeIntervalSince1970)-boot.tv_sec)/60
-            uptime = (minutes >= 1440 ? "\(minutes/1440) д " : "") + "\(minutes/60%24) ч \(minutes%60) мин"
+            uptime = (minutes >= 1440 ? String(format:tr("%d d "),minutes/1440) : "") + String(format:tr("%d h %d min"),minutes/60%24,minutes%60)
         }
     }
 
@@ -215,19 +215,19 @@ struct SystemPanel: View {
     var body: some View {
         VStack(spacing:9) {
             row("CPU","cpu",mint,d.cpu,d.cpu.map { String(format:"%.0f %%",$0*100) } ?? "—")
-            row("Память","memorychip",blue,d.memoryFraction,d.ram.map { String(format:"%.1f / %.0f ГБ",$0,d.memory) } ?? "—")
-            row("Диск","internaldrive",violet,d.disk.map { $0/d.capacity },d.disk.map { String(format:"%.0f / %.0f ГБ",$0,d.capacity) } ?? "—")
+            row(tr("Memory"),"memorychip",blue,d.memoryFraction,d.ram.map { String(format:tr("%.1f / %.0f GB"),$0,d.memory) } ?? "—")
+            row(tr("Disk"),"internaldrive",violet,d.disk.map { $0/d.capacity },d.disk.map { String(format:tr("%.0f / %.0f GB"),$0,d.capacity) } ?? "—")
             HStack(spacing:6) {
                 Image(systemName:"arrow.down").foregroundStyle(mint)
                 Text(Metrics.rate(d.down))
                 Image(systemName:"arrow.up").foregroundStyle(blue)
                 Text(Metrics.rate(d.up))
-                Text("Мбит/с").foregroundStyle(.secondary)
+                Text(tr("Mbps")).foregroundStyle(.secondary)
                 Spacer(minLength:2)
                 Spark(values:monitor.netHistory,peak:max(1,monitor.netHistory.max() ?? 0),color:mint).frame(width:104,height:24)
             }.padding(.horizontal,12).frame(height:42).background(.white.opacity(0.07),in:RoundedRectangle(cornerRadius:12))
             HStack {
-                Label("После загрузки",systemImage:"clock")
+                Label(tr("Uptime"),systemImage:"clock")
                 Spacer()
                 Text(d.uptime)
             }.font(.system(size:12)).foregroundStyle(.white.opacity(0.7))
@@ -263,8 +263,8 @@ struct CompactMonitor: View {
                 .frame(width:31,alignment:.trailing)
         }
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(incoming ? "Приём" : "Отправка")
-        .accessibilityValue("\(number) Мбит/с")
+        .accessibilityLabel(incoming ? tr("Download") : tr("Upload"))
+        .accessibilityValue("\(number) \(tr("Mbps"))")
     }
 
     var body: some View {
@@ -278,7 +278,7 @@ struct CompactMonitor: View {
                 VStack(spacing:0) {
                     speed(monitor.data.down,incoming:true)
                     speed(monitor.data.up,incoming:false)
-                }.padding(.trailing,2).help("↓ Приём   ↑ Отправка · Мбит/с")
+                }.padding(.trailing,2).help(tr("↓ Download   ↑ Upload · Mbps"))
             }.padding(.horizontal,7)
         } else {
             HStack {

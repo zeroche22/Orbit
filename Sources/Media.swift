@@ -184,7 +184,7 @@ func readTrack(_ id: String) -> Track {
     if let error {
         if CommandLine.arguments.contains("--media-check") { print("Apple Event", error[NSAppleScript.errorNumber] ?? 0, error[NSAppleScript.errorRange] ?? "") }
         let denied = error[NSAppleScript.errorNumber] as? Int == -1743
-        return Track(artist:denied ? "Разрешите автоматизацию в macOS" : "Метаданные недоступны")
+        return Track(artist:denied ? tr("Allow Automation in System Settings") : tr("Track details unavailable"))
     }
     guard let result, result.numberOfItems > 0 else { return Track() }
     if id != players[2] {

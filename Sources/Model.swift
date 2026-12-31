@@ -12,7 +12,7 @@ struct Clip: Identifiable {
         guard let files, !files.isEmpty else { return "" }
         if files.count == 1 { return files[0].lastPathComponent }
         let names = files.prefix(2).map(\.lastPathComponent).joined(separator: ", ")
-        return "\(files.count) файла: \(names)\(files.count > 2 ? "…" : "")"
+        return String(format:tr("%d files"),files.count) + ": \(names)\(files.count > 2 ? "…" : "")"
     }
 }
 
@@ -20,10 +20,10 @@ enum CompactMode: Int, CaseIterable {
     case automatic, music, cpu, network
     var title: String {
         switch self {
-        case .automatic: return "Авто · музыка или CPU, RAM и сеть"
-        case .music: return "Музыка"
-        case .cpu: return "Загрузка CPU"
-        case .network: return "Сеть · Мбит/с"
+        case .automatic: return tr("Auto · Music or CPU, RAM and Network")
+        case .music: return tr("Music")
+        case .cpu: return tr("CPU Usage")
+        case .network: return tr("Network · Mbps")
         }
     }
 }
@@ -225,7 +225,7 @@ enum CompactMode: Int, CaseIterable {
     var busy = false
     var lastRead = Date.distantPast
     var app: NSRunningApplication? { NSRunningApplication.runningApplications(withBundleIdentifier: source).first }
-    var name: String { app?.localizedName ?? source.split(separator: ".").last.map(String.init) ?? "Системный плеер" }
+    var name: String { app?.localizedName ?? source.split(separator: ".").last.map(String.init) ?? tr("System Player") }
 
     func refreshTitle(force: Bool = false) {
         guard details, (sounding || force), !busy, players.contains(source) else { return }

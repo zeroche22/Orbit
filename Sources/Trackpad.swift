@@ -662,7 +662,7 @@ final class TrackpadController {
                         model.showHUD(TrackpadHUD(
                             kind: .seek,
                             value: normalized,
-                            label: "\(sign)\(shown) с",
+                            label: sign + String(format:tr("%d s"),shown),
                             icon: seekDeltaAccum >= 0 ? "forward.fill" : "backward.fill"
                         ), duration: 1.0)
                         onHUDChange?()
@@ -685,7 +685,7 @@ final class TrackpadController {
                             let sign = seekDeltaAccum >= 0 ? "+" : "−"
                             let shown = Int(round(abs(seekDeltaAccum)))
                             progress = min(1, max(0, 0.5 + seekDeltaAccum / 60))
-                            label = "\(sign)\(shown) с"
+                            label = sign + String(format:tr("%d s"),shown)
                         }
                         model.showHUD(TrackpadHUD(
                             kind: .seek,
@@ -706,7 +706,7 @@ final class TrackpadController {
                 model.showHUD(TrackpadHUD(
                     kind: .toggle,
                     value: direction == .next ? 1 : 0,
-                    label: direction == .next ? "2× тап → След. трек" : "2× тап → Пред. трек",
+                    label: direction == .next ? tr("Double-tap → Next track") : tr("Double-tap → Previous track"),
                     icon: direction == .next ? "forward.end.fill" : "backward.end.fill"
                 ), duration: TrackpadGestureEngine.armWindowDuration)
                 onHUDChange?()
@@ -717,7 +717,7 @@ final class TrackpadController {
                 model.showHUD(TrackpadHUD(
                     kind: .toggle,
                     value: next ? 1 : 0,
-                    label: next ? "Следующий трек" : "Предыдущий трек",
+                    label: next ? tr("Next track") : tr("Previous track"),
                     icon: next ? "forward.end.fill" : "backward.end.fill"
                 ), duration: 0.9)
                 onHUDChange?()
@@ -728,7 +728,7 @@ final class TrackpadController {
                 model.showHUD(TrackpadHUD(
                     kind: .toggle,
                     value: willPlay ? 1 : 0,
-                    label: willPlay ? "Воспроизведение" : "Пауза",
+                    label: willPlay ? tr("Playing") : tr("Pause"),
                     icon: willPlay ? "play.fill" : "pause.fill"
                 ), duration: 0.9)
                 onHUDChange?()

@@ -15,7 +15,7 @@ final class IslandHost: NSHostingView<Island> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 final class Delegate: NSObject, NSApplicationDelegate {
-    let loginItem = NSMenuItem(title:"Запускать при входе в систему",action:#selector(toggleLogin(_:)),keyEquivalent:"")
+    let loginItem = NSMenuItem(title:tr("Launch at Login"),action:#selector(toggleLogin(_:)),keyEquivalent:"")
     let model = Model()
     lazy var lockScreen = LockScreenController(model: model)
     lazy var trackpad = TrackpadController(model: model)
@@ -51,16 +51,16 @@ final class Delegate: NSObject, NSApplicationDelegate {
         }
         menu.addItem(.separator())
         for (title, action, enabled) in [
-            ("Треки и обложки", #selector(toggleDetails(_:)), model.details),
-            ("Эквалайзер", #selector(toggleMeter(_:)), model.visualize),
-            ("Плеер на экране блокировки", #selector(toggleLockScreen(_:)), model.lockScreen),
-            ("Жесты трекпада", #selector(toggleTrackpad(_:)), model.trackpadGestures)
+            (tr("Tracks and Artwork"), #selector(toggleDetails(_:)), model.details),
+            (tr("Audio Visualizer"), #selector(toggleMeter(_:)), model.visualize),
+            (tr("Lock Screen Player"), #selector(toggleLockScreen(_:)), model.lockScreen),
+            (tr("Trackpad Gestures"), #selector(toggleTrackpad(_:)), model.trackpadGestures)
         ] {
             let item = menu.addItem(withTitle:title,action:action,keyEquivalent:"")
             item.target = self
             item.state = enabled ? .on : .off
         }
-        let compact = menu.addItem(withTitle:"Свёрнутый остров",action:nil,keyEquivalent:"")
+        let compact = menu.addItem(withTitle:tr("Compact View"),action:nil,keyEquivalent:"")
         let modes = NSMenu()
         for mode in CompactMode.allCases {
             let item = modes.addItem(withTitle:mode.title,action:#selector(selectMode(_:)),keyEquivalent:"")
@@ -69,16 +69,16 @@ final class Delegate: NSObject, NSApplicationDelegate {
             item.state = mode == model.compactMode ? .on : .off
         }
         compact.submenu = modes
-        let catalog = menu.addItem(withTitle:"Искать обложки в iTunes…", action:#selector(toggleCatalog(_:)),keyEquivalent:"")
+        let catalog = menu.addItem(withTitle:tr("Look Up Artwork in iTunes…"), action:#selector(toggleCatalog(_:)),keyEquivalent:"")
         catalog.target = self
         catalog.state = model.catalog ? .on : .off
         menu.delegate = self
-        let chrome = menu.addItem(withTitle:"Подключить Chrome…", action:#selector(connectChrome(_:)), keyEquivalent:"")
+        let chrome = menu.addItem(withTitle:tr("Connect Chrome…"), action:#selector(connectChrome(_:)), keyEquivalent:"")
         chrome.target = self
         loginItem.target = self
         menu.addItem(loginItem)
         menu.addItem(.separator())
-        menu.addItem(withTitle:"Выйти из Orbit",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        menu.addItem(withTitle:tr("Quit Orbit"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         status.menu = menu
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -494,11 +494,11 @@ final class Delegate: NSObject, NSApplicationDelegate {
             let library = try FileManager.default.url(for: .libraryDirectory, in: .userDomainMask,
                                                       appropriateFor: nil, create: false)
             try ChromeSetup.register(app: Bundle.main.bundleURL, library: library)
-            alert.messageText = "OrbitMusic зарегистрирован"
-            alert.informativeText = "Загрузите или обновите расширение Orbit for YouTube Music на chrome://extensions/ и перезагрузите вкладку YouTube Music."
+            alert.messageText = tr("OrbitMusic registered")
+            alert.informativeText = tr("Load or reload Orbit for YouTube Music at chrome://extensions/ and refresh YouTube Music.")
         } catch {
             alert.alertStyle = .warning
-            alert.messageText = "Не удалось подключить Chrome"
+            alert.messageText = tr("Could not connect Chrome")
             alert.informativeText = error.localizedDescription
         }
         alert.runModal()
@@ -529,10 +529,10 @@ final class Delegate: NSObject, NSApplicationDelegate {
     @objc func toggleCatalog(_ sender:NSMenuItem) {
         if !model.catalog {
             let alert = NSAlert()
-            alert.messageText = "Искать недостающие обложки?"
-            alert.informativeText = "Если у YouTube Music нет обложки, Orbit отправит название трека и исполнителя в каталог iTunes компании Apple."
-            alert.addButton(withTitle:"Включить")
-            alert.addButton(withTitle:"Отмена")
+            alert.messageText = tr("Look up missing artwork?")
+            alert.informativeText = tr("When YouTube Music has no artwork, Orbit sends the track title and artist to Apple’s iTunes catalog.")
+            alert.addButton(withTitle:tr("Enable"))
+            alert.addButton(withTitle:tr("Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         model.catalog.toggle()

@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 let mint = Color(red:0.45,green:0.96,blue:0.81)
-let labels = ["Плеер","Буфер","Система"]
+let labels = [tr("Player"),tr("Clipboard"),tr("System")]
 let icons = ["waveform","doc.on.clipboard","cpu"]
 
 func mediaAccent(service: String, tint: Color?) -> Color {
@@ -118,7 +118,7 @@ struct Island: View {
                             }
                         }
                         Spacer()
-                        Button(action:m.collapse) { Image(systemName:"chevron.up").font(.system(size:12,weight:.bold)).frame(width:32,height:30) }.accessibilityLabel("Свернуть")
+                        Button(action:m.collapse) { Image(systemName:"chevron.up").font(.system(size:12,weight:.bold)).frame(width:32,height:30) }.accessibilityLabel(tr("Collapse"))
                     }
                     Group {
                         switch m.tab {
@@ -168,9 +168,9 @@ struct Island: View {
                 artwork(74)
                 VStack(alignment:.leading,spacing:5) {
                     Text(service).font(.system(size:12,weight:.semibold)).foregroundStyle(accent)
-                    Text(m.track.title.isEmpty ? (m.playing ? "Воспроизведение" : "На паузе") : m.track.title)
+                    Text(m.track.title.isEmpty ? (m.playing ? tr("Playing") : tr("Paused")) : m.track.title)
                         .font(.system(size:18,weight:.semibold)).contentTransition(.opacity)
-                    Text(m.track.artist.isEmpty ? (m.track.service.isEmpty ? "Системный плеер" : m.name) : m.track.artist)
+                    Text(m.track.artist.isEmpty ? (m.track.service.isEmpty ? tr("System Player") : m.name) : m.track.artist)
                         .font(.system(size:13)).foregroundStyle(.white.opacity(0.68))
                 }.lineLimit(1)
                 .id([service,m.track.title,m.track.artist])
@@ -181,7 +181,7 @@ struct Island: View {
             if let item = m.playback, item.duration > 0 {
                 Scrubber(m:m,item:item,accent:accent).id([String(item.tab),item.key])
             } else if service == "YouTube Music" && m.details {
-                Text(m.playback == nil ? "Подключите расширение Orbit в Chrome" : "Прямой эфир или длительность неизвестна")
+                Text(m.playback == nil ? tr("Connect the Orbit extension in Chrome") : tr("Live or unknown duration"))
                     .font(.caption).foregroundStyle(.secondary).frame(height:24)
             }
             HStack(spacing:30) {
@@ -233,15 +233,15 @@ struct Island: View {
     var clipboard: some View {
         VStack {
             HStack {
-                Toggle("История · \(m.clips.count)/30",isOn: $m.history).toggleStyle(OrbitSwitch()).controlSize(.small)
+                Toggle("\(tr("History")) · \(m.clips.count)/30",isOn: $m.history).toggleStyle(OrbitSwitch()).controlSize(.small)
                 Spacer()
-                Button("Очистить") { m.clips = [] }.foregroundStyle(mint).disabled(m.clips.isEmpty)
+                Button(tr("Clear")) { m.clips = [] }.foregroundStyle(mint).disabled(m.clips.isEmpty)
             }
             if m.clips.isEmpty {
                 Spacer()
                 VStack(spacing: 6) {
                     Image(systemName: "tray.and.arrow.down").font(.system(size: 20)).foregroundStyle(m.dropTargeted ? mint : .secondary)
-                    Text(m.history ? "Перетащите файлы сюда\nили скопируйте текст, фото, файл" : "Перетащите файлы сюда.\nИстория буфера хранится только в памяти.")
+                    Text(m.history ? tr("Drop files here or copy text,\nimages, or files") : tr("Drop files here.\nClipboard history stays in memory."))
                         .multilineTextAlignment(.center).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -259,7 +259,7 @@ struct Island: View {
                                         if let data = item.image, let image = NSImage(data:data) {
                                             Image(nsImage:image).resizable().scaledToFit().frame(width: 52,height: 32)
                                         }
-                                        Text(item.text ?? "Изображение").lineLimit(1)
+                                        Text(item.text ?? tr("Image")).lineLimit(1)
                                     }
                                     Spacer()
                                     Image(systemName: item.files != nil ? "arrow.up.forward.app" : "doc.on.doc").foregroundStyle(mint)
@@ -277,7 +277,7 @@ struct Island: View {
                         }
                     }
                 }
-                Text("Нажмите для ⌘V или перетащите файл наружу").font(.caption).foregroundStyle(.secondary)
+                Text(tr("Select an item to paste with ⌘V or drag a file out")).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -339,7 +339,7 @@ struct OrbitSwitch: ToggleStyle {
                         Circle().fill(.white).frame(width: 15,height: 15).padding(2)
                     }
             }
-        }.accessibilityValue(configuration.isOn ? "Включено" : "Выключено")
+        }.accessibilityValue(configuration.isOn ? tr("On") : tr("Off"))
     }
 }
 
@@ -383,7 +383,7 @@ struct Scrubber: View {
                 }.frame(height:24)
                 Text("−"+stamp(item.duration-pos))
             }.font(.system(size:11,weight:.medium).monospacedDigit()).foregroundStyle(.white.opacity(0.76))
-            .accessibilityElement(children:.ignore).accessibilityLabel("Позиция трека")
+            .accessibilityElement(children:.ignore).accessibilityLabel(tr("Playback position"))
             .accessibilityValue(stamp(pos))
             .accessibilityAdjustableAction { m.seek(item,to:pos+($0 == .increment ? 5 : -5)) }
         }

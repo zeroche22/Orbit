@@ -34,7 +34,7 @@ enum LoginItem {
 extension Delegate: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         let state = LoginItem.status
-        loginItem.title = state == .requiresApproval ? "Разрешить запуск при входе в настройках macOS…" : "Запускать при входе в систему"
+        loginItem.title = state == .requiresApproval ? tr("Allow Launch at Login in System Settings…") : tr("Launch at Login")
         loginItem.state = state == .enabled ? .on : .off
     }
 
@@ -48,10 +48,10 @@ extension Delegate: NSMenuDelegate {
             }
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Не удалось изменить автозапуск Orbit"
+            alert.messageText = tr("Could not change Orbit’s login settings")
             alert.informativeText = error.localizedDescription
-            alert.addButton(withTitle:"Открыть настройки macOS")
-            alert.addButton(withTitle:"Закрыть")
+            alert.addButton(withTitle:tr("Open System Settings"))
+            alert.addButton(withTitle:tr("Close"))
             if alert.runModal() == .alertFirstButtonReturn { SMAppService.openSystemSettingsLoginItems() }
         }
     }

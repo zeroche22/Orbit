@@ -1,0 +1,2 @@
+"NSAudioCaptureUsageDescription" = "Orbit анализирует частоты звука плеера для эквалайзера. Звук не сохраняется.";
+"NSAppleEventsUsageDescription" = "Orbit получает названия треков и обложки из плеера или вкладок YouTube для отображения в плеере.";

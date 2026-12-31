@@ -1,0 +1,2 @@
+"NSAudioCaptureUsageDescription" = "Orbit analyzes audio frequencies for the visualizer without saving audio.";
+"NSAppleEventsUsageDescription" = "Orbit reads song titles and artwork from media players and YouTube tabs.";

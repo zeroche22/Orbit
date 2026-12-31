@@ -11,3 +11,4 @@ swiftc -swift-version 5 -target arm64-apple-macos14.2 -module-cache-path "$PWD/b
 build/OrbitTests --check
 node Tests/transport.js
 node --check Extension/worker.js
+python3 Tests/localization.py

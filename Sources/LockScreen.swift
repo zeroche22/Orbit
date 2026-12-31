@@ -210,7 +210,7 @@ struct LockScrubber: View {
             .font(.system(size: 10, weight: .medium).monospacedDigit())
             .foregroundStyle(.white.opacity(0.75))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Позиция трека")
+            .accessibilityLabel(tr("Playback position"))
             .accessibilityValue(stamp(pos))
             .accessibilityAdjustableAction { m.seek(item, to: pos + ($0 == .increment ? 5 : -5)) }
         }
@@ -259,13 +259,13 @@ struct LockPlayer: View {
 
             VStack(spacing: hasScrubber ? 6 : 8) {
                 VStack(spacing: 2) {
-                    Text(m.track.title.isEmpty ? (m.playing ? "Воспроизведение" : "На паузе") : m.track.title)
+                    Text(m.track.title.isEmpty ? (m.playing ? tr("Playing") : tr("Paused")) : m.track.title)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .contentTransition(.opacity)
-                    Text(m.track.artist.isEmpty ? (m.track.service.isEmpty ? "Системный плеер" : m.name) : m.track.artist)
+                    Text(m.track.artist.isEmpty ? (m.track.service.isEmpty ? tr("System Player") : m.name) : m.track.artist)
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(.white.opacity(0.68))
                         .lineLimit(1)
@@ -283,13 +283,13 @@ struct LockPlayer: View {
                 }
 
                 HStack(spacing: 32) {
-                    lockButton("backward.fill", size: 18, width: 34, label: "Предыдущий трек") {
+                    lockButton("backward.fill", size: 18, width: 34, label: tr("Previous track")) {
                         m.transport(.previous)
                     }
-                    lockButton(m.playing ? "pause.fill" : "play.fill", size: 22, width: 38, label: m.playing ? "Пауза" : "Воспроизведение") {
+                    lockButton(m.playing ? "pause.fill" : "play.fill", size: 22, width: 38, label: m.playing ? tr("Pause") : tr("Play")) {
                         m.transport(.toggle)
                     }
-                    lockButton("forward.fill", size: 18, width: 34, label: "Следующий трек") {
+                    lockButton("forward.fill", size: 18, width: 34, label: tr("Next track")) {
                         m.transport(.next)
                     }
                 }

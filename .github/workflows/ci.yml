@@ -1,0 +1,52 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash Tests/run.sh
+      - run: bash build.sh
+      - run: python3 Tests/bridge_memory.py
+      - name: Verify signatures and package downloads
+        run: bash package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbit
+          path: build/dist/*
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: orbit
+      - name: Publish verified downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -c SHA256SUMS
+          test -f "Orbit-${TAG#v}-macOS-arm64.zip"
+          gh release create "$TAG" --verify-tag --title "Orbit ${TAG#v} for Apple Silicon" --notes-file release.md ./*.zip SHA256SUMS
