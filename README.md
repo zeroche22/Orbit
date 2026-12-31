@@ -1,52 +1,100 @@
 # Orbit
 
-Установленную версию можно открыть через Spotlight (⌘Пробел → Orbit) или командой `open "$HOME/Applications/Orbit.app"`. При смене песни остров на 2,25 секунды показывает название и исполнителя. Параметры «Треки и обложки», «Эквалайзер» и «Плеер на экране блокировки» находятся в меню Orbit в строке меню macOS.
+Orbit is a native macOS panel that sits around the display notch. Hover over it to control playback, drag files between apps, or check CPU, memory, disk, and network usage. When the panel is collapsed, it can show album art and an audio visualizer during playback, then switch to system stats when you pause.
 
-Нативная панель для Mac с Apple Silicon и macOS 14.2 или новее. Для сборки нужны Command Line Tools со Swift и macOS SDK.
+Orbit also supports a Lock Screen player and two-finger trackpad gestures for brightness, volume, and playback. The app's menus are currently in Russian. This guide includes the labels you'll see on screen.
+
+## Install Orbit
+
+You'll need an **Apple Silicon Mac running macOS 14.2 or later** and Apple's Command Line Tools for Git, Swift, and the macOS SDK.
+
+1. If you don't already have the Command Line Tools, open Terminal and run the following command. Finish the installation before continuing.
+
+   ```sh
+   xcode-select --install
+   ```
+
+2. Download the source and build the app. Keep the project folder in a permanent location if you plan to use the Chrome extension.
+
+   ```sh
+   git clone https://github.com/zeroche22/Orbit.git
+   cd Orbit
+   bash build.sh
+   ```
+
+3. Install and launch Orbit from the same Terminal window.
+
+   ```sh
+   ./Install.command
+   ```
+
+The installer verifies the locally signed build, copies it to `~/Applications/Orbit.app`, and opens it. To launch it again, use Spotlight or run `open "$HOME/Applications/Orbit.app"`.
+
+**First launch.** Look for the capsule icon in the macOS menu bar. Hover over the notch or select **Плеер** (Player), **Буфер** (Clipboard), or **Система** (System) from the menu. To start Orbit automatically, select **Запускать при входе в систему** (Launch at login).
+
+## Install the Chrome extension for YouTube Music
+
+The optional **Orbit for YouTube Music** extension lets Orbit control the YouTube Music tab directly and display track progress. It supports seeking when the track duration is available. You can use Orbit without the extension for other features, including Spotify and Apple Music controls.
+
+### 1. Connect Chrome to the installed app
+
+You'll need Google Chrome and Python 3. From the `Orbit` project folder, run the following commands.
 
 ```sh
-bash build.sh
-open build/Orbit.app
+bash Bridge/install.sh "$HOME/Applications/Orbit.app"
+open -R "$PWD/Extension"
 ```
 
-Наведите курсор на вырез или выберите вкладку через меню Orbit в строке меню. Через это же меню можно выйти. Для управления автозапуском используйте пункт «Запускать при входе в систему» в меню Orbit. Галочка отражает состояние в macOS.
+The first command registers the app's `OrbitMusic` helper with Chrome for your macOS user. The second reveals the **Extension** folder in Finder.
 
-- С расширением Orbit 1.1 кнопки «Назад», «Пауза / воспроизведение» и «Далее» управляют непосредственно YouTube Music. Для других источников используются медиаклавиши, получателя выбирает macOS. Core Audio показывает приложение с активным аудиовыходом, которое может отличаться от получателя команд. При нескольких источниках приоритет у Spotify, затем Music и Chrome. Индикация активности возможна и при тишине.
-- «Треки и обложки» включены по умолчанию. Orbit запрашивает метаданные через Apple Events, в том числе при свёрнутой панели. Разрешите автоматизацию Google Chrome для Orbit, если macOS запросит доступ. Для Chrome читаются адреса вкладок, заголовки запрашиваются для YouTube Music и YouTube. Если Chrome уже разрешает JavaScript через Apple Events, дополнительно используются название, исполнитель, состояние и адрес обложки из Media Session. Orbit не меняет настройки Chrome. Без Media Session выбирается в первую очередь YouTube Music, в том числе на страницах альбомов. При нескольких вкладках возможна ошибка выбора.
-- Обложки приходят из Apple Music, с CDN Spotify или YouTube. Если доступен только идентификатор видео, используется миниатюра. Опциональный пункт меню «Искать обложки в iTunes…» отправляет название и доступного исполнителя в Apple для поиска недостающих обложек YouTube Music. Результат поиска может отличаться от оригинальной обложки. При отсутствии совпадения остаётся значок.
-- При воспроизведении в свёрнутом острове слева видна обложка, справа — эквалайзер в её цвете. Через 0,22 секунды после паузы в режиме «Авто» появляются загрузка CPU и доля занятой RAM в процентах слева и две строки скорости сети справа в Мбит/с (↓ приём, ↑ отправка). В режиме «Музыка» остров сжимается до ширины выреза. Наведение по-прежнему раскрывает панель. При включённом уменьшении движения смена размеров происходит без анимации. Он включён по умолчанию, выбор сохраняется между запусками. Для этого macOS может запросить разрешение на захват системного аудио. Анализируются пять диапазонов звука выбранного приложения через Core Audio Process Tap. У Chrome это общий звук процесса. Записи нет. Оранжевые точки означают ошибку подключения. При включённом эквалайзере таймер отображается справа только после раскрытия. При включённом уменьшении движения индикаторы статичны.
-- Включите историю перед копированием. Выберите запись и нажмите ⌘V в приложении назначения. До 30 записей, суммарно 32 МБ, текст до 500 КБ, PNG/TIFF до 8 МБ. Приоритет у текста. Опрос каждые 350 мс может пропускать быстрые копирования. Некоторые менеджеры паролей помечают секреты, такие метки фильтруются, но обычный текст может содержать секреты. Отключение истории удаляет записи из Orbit, содержимое системного буфера сохраняется.
-- При блокировке Mac поверх экрана блокировки (под часами и над полем входа) отображается плеер в двухблочной компоновке: крупная квадратная обложка трека сверху (до 300×300 pt в высоком разрешении) и компактная матовая стеклянная карточка управления снизу с названием, исполнителем, белым ползунком перемотки для YouTube Music и кнопками «Назад», «Пауза / воспроизведение», «Далее». Если музыка не играет в момент блокировки, плеер не появляется; он показывается при активном воспроизведении и остаётся на экране после нажатия паузы во время текущей сессии блокировки (чтобы можно было возобновить трек без разблокировки), но сбрасывается при полном отсутствии медиа, при выключении дисплея на паузе и после разблокировки. Панель не перехватывает ввод пароля. Для Spotify и Apple Music кнопки управления отправляют команды напрямую через Apple Events, а для YouTube Music — через расширение Orbit. Отображение включается по умолчанию и управляется пунктом «Плеер на экране блокировки» в меню Orbit.
-- Таймер работает до выхода из Orbit. Выбор длительности сбрасывает отсчёт.
+### 2. Load the extension
 
-Для проверки в графической сессии из корня проекта запустите `build/Orbit.app/Contents/MacOS/Orbit --check`. Проверка использует отдельный буфер, создаёт три изображения интерфейса в build и закрывает тестовый экземпляр.
+1. In Google Chrome, open `chrome://extensions/`.
+2. Turn on **Developer mode** and click **Load unpacked**.
+3. Select the **Extension** folder highlighted in Finder. It contains `manifest.json`.
+4. Check that **Orbit for YouTube Music** is enabled. Reload any open YouTube Music tabs and standalone YouTube Music windows.
 
-## YouTube Music в Chrome
+Keep the **Extension** folder in place. Chrome loads the extension directly from that folder.
 
-Для установленной копии используйте `bash Bridge/install.sh "$HOME/Applications/Orbit.app"`. Для запуска из build выполните `bash Bridge/install.sh` для регистрации OrbitMusic в текущем профиле macOS. Откройте `chrome://extensions/`, включите режим разработчика и загрузите распакованную папку `Extension`. Обновите уже открытые окна YouTube Music, включая отдельное окно приложения. Папку расширения не удаляйте. При переносе проекта повторите регистрацию и загрузку расширения.
+### 3. Check playback
 
-Расширение работает только на https://music.youtube.com/. Оно передаёт метаданные плеера и позицию через Chrome Native Messaging в локальный процесс OrbitMusic и далее через CFMessagePort в Orbit. Приоритет у расширения, когда музыка играет. Разрешение JavaScript через Apple Events не требуется. Изображение загружается с CDN по адресу из плеера. Для прекращения передачи отключите расширение в Chrome. Выключение «Треки и обложки» отключает использование этих данных в Orbit.
+Open [YouTube Music](https://music.youtube.com/) in Chrome and play a song. Hover over the notch. Check that the title matches, then pause and resume the song from Orbit. For a track with a known duration, drag the progress slider and release it to seek.
 
-Ползунок доступен для треков YouTube Music с известной длительностью. Щёлкните по шкале или перетащите бегунок. Команда применяется при отпускании и только для того же трека и вкладки. Перемотка не поддерживается для остальных источников. При отсутствии связи в течение пяти секунд Orbit возвращается к прежнему определению источника.
+If the controls don't respond, check that **Треки и обложки** (Tracks and artwork) is enabled in Orbit. Rerun the registration command, click the extension's reload button on `chrome://extensions/`, and refresh YouTube Music. If you moved the project, load the **Extension** folder again from its new location.
 
-Для диагностики закройте Orbit и запустите `build/Orbit.app/Contents/MacOS/Orbit --live-check` во время воспроизведения. Флаг `--preview` дополнительно сохранит изображение панели с текущим треком в build/player.png.
+## Settings and privacy
 
-## Мониторинг Mac
+- **Media access.** macOS may request Automation access to read track details or control music apps. Orbit's Chrome fallback checks tab URLs and reads titles for YouTube Music and YouTube. The extension works without enabling JavaScript from Apple Events.
+- **YouTube Music.** The extension runs on `music.youtube.com` and sends track details and playback position to the local helper through Chrome Native Messaging. Disable the extension in Chrome to stop this transfer.
+- **Artwork.** Orbit downloads cover images from music services. The optional **Искать обложки в iTunes…** setting sends the song title and available artist name to Apple to look up missing artwork.
+- **Audio visualizer.** **Эквалайзер** uses system audio capture to analyze five frequency bands. Orbit does not save audio. For Chrome, the visualizer can include sound from other tabs.
+- **Clipboard.** Enable history in **Буфер** before copying. Orbit keeps up to 30 items with a combined limit of 32 MB. Plain text can include sensitive information. Turning history off clears Orbit's list and leaves the system clipboard intact.
+- **Lock Screen.** **Плеер на экране блокировки** shows track details and controls when you lock your Mac during playback. Turn it off to keep those details off the Lock Screen.
+- **Trackpad.** Toggle **Жесты трекпада** to enable or disable two-finger gestures along the left edge for brightness, the right edge for volume, and the bottom edge for playback.
 
-Наведите курсор на вырез и выберите «Система». Показатели обновляются раз в секунду. Для расчёта CPU и скорости нужны два замера. Первый результат появляется примерно через секунду. Сбор прекращается, если вкладка закрыта и в меню «Свёрнутый остров» выбрана «Музыка».
+## Update Orbit
 
-- CPU показывает среднюю занятость ядер за интервал.
-- Память оценивается по страницам приложений без очищаемых страниц, закреплённой памяти и физическому объёму компрессора. Используются двоичные гигабайты. Значение может отличаться от «Мониторинга системы».
-- Диск показывает занятое и полное пространство тома данных в десятичных гигабайтах. В занятое пространство включено место, которое система может освободить.
-- Стрелки показывают приём и передачу в Мбит/с на интерфейсах en*. График показывает сумму обоих направлений с автоматическим масштабом за последние 30 замеров. Время после загрузки включает сон.
-- В меню Orbit → «Свёрнутый остров» можно выбрать график CPU или сети вместо музыки. Слева видна загрузка CPU или скорость приёма, справа график. В этих режимах остров остаётся видимым во время паузы. Для автоматического переключения выберите «Авто · музыка или CPU, RAM и сеть». В этом режиме сбор показателей во время музыки приостанавливается, если вкладка «Система» закрыта.
+Quit Orbit from the menu bar using **Выйти из Orbit**. In the project folder you cloned from GitHub, run the following commands.
 
-## Производительность и проверка версии 0.9.3
+```sh
+git pull --ff-only
+bash build.sh && ./Install.command
+```
 
-Команда `bash build.sh` создаёт оптимизированную сборку в `build/Orbit.app`. Для отладки используйте `bash build.sh debug` и `build/debug/Orbit.app`. Для обновления установленной версии завершите Orbit через меню и запустите `./Install.command` из корня проекта. Установщик проверит подпись сборки и сохранит предыдущую версию в отдельной папке. Обновите распакованное расширение в `chrome://extensions/` и перезагрузите вкладки YouTube Music, чтобы Chrome запустил новый OrbitMusic.
+The installer saves the previous app and prints its backup path in Terminal. If you use the Chrome extension, reload it on `chrome://extensions/` and refresh YouTube Music. If the app moved, repeat the helper registration step with the new app path.
 
-События указателя и CoreAudio инициируют обновления панели. Резервная проверка полноэкранного режима выполняется каждые 1,5 секунды. Расширение сообщает о событиях плеера сразу и синхронизируется раз в две секунды. При нажатии кнопок Orbit запрашивает актуальное состояние через уведомление без метаданных. Эквалайзер останавливается при скрытии острова и выключении дисплея.
+## Development and testing
 
-- `bash Tests/run.sh` проверяет фильтры, состояние плеера, маршрутизацию команд и расширение без графической сессии.
-- `python3 Tests/bridge_memory.py` после сборки сравнивает пиковую память OrbitMusic на 10 000 и 200 000 сообщений без подключения к работающему Orbit.
-- `build/Orbit.app/Contents/MacOS/Orbit --check` проверяет интерфейс в графической сессии.
+Run these commands from the project root.
+
+| Command | Purpose |
+| --- | --- |
+| `bash build.sh` | Build the optimized app at `build/Orbit.app`. |
+| `bash build.sh debug` | Build a debug version at `build/debug/Orbit.app`. |
+| `bash Tests/run.sh` | Run Swift and JavaScript checks without a graphical session. Requires Node.js. |
+| `python3 Tests/bridge_memory.py` | Compare peak memory use of the built helper at 10,000 and 200,000 messages. |
+| `build/Orbit.app/Contents/MacOS/Orbit --check` | Run UI checks in a graphical session and save previews under `build/`. |
+
+To test the Chrome extension against the local release build, run `bash Bridge/install.sh` without an argument. This changes Chrome's helper path. Repeat the installed-app registration command when you switch back.
+
+For live playback diagnostics, quit Orbit, start a song, and run `build/Orbit.app/Contents/MacOS/Orbit --live-check`. Add `--preview` to save a screenshot of the player with the current track to `build/player.png`.
