@@ -4,63 +4,42 @@ Orbit is a native macOS panel that sits around the display notch. Hover over it 
 
 Orbit also supports a Lock Screen player and two-finger trackpad gestures for brightness, volume, and playback. The app's menus are currently in Russian. This guide includes the labels you'll see on screen.
 
+## Downloads
+
+**Apple Silicon · macOS 14.2 or newer** · No build tools or Terminal required.
+
+| Download | What you get |
+| --- | --- |
+| [Orbit 0.9.3 for Mac](https://github.com/zeroche22/Orbit/releases/download/v0.9.3/Orbit-0.9.3-macOS-arm64.zip) | The ready-to-run app with the OrbitMusic helper |
+| [Orbit for YouTube Music 1.2](https://github.com/zeroche22/Orbit/releases/download/v0.9.3/Orbit-YouTube-Music-1.2.zip) | Optional unpacked extension for Google Chrome |
+
+[Release notes and SHA-256 checksums](https://github.com/zeroche22/Orbit/releases/tag/v0.9.3)
+
 ## Install Orbit
 
-You'll need an **Apple Silicon Mac running macOS 14.2 or later** and Apple's Command Line Tools for Git, Swift, and the macOS SDK.
+1. Download the **Orbit 0.9.3 for Mac** ZIP above. Double-click it in Finder to extract `Orbit.app` if your browser hasn't already done so.
+2. Drag **Orbit** into **Applications**. If you already have a copy, quit it first using **Выйти из Orbit** (Quit Orbit).
+3. Open Orbit from Applications. Look for the capsule icon in the menu bar.
 
-1. If you don't already have the Command Line Tools, open Terminal and run the following command. Finish the installation before continuing.
+**First launch on macOS.** This build is ad hoc signed and has not been notarized by Apple. If macOS says it cannot verify the developer, review [Apple's guidance](https://support.apple.com/en-us/102445). Only if you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. Stop if macOS reports damage or malware.
 
-   ```sh
-   xcode-select --install
-   ```
-
-2. Download the source and build the app. Keep the project folder in a permanent location if you plan to use the Chrome extension.
-
-   ```sh
-   git clone https://github.com/zeroche22/Orbit.git
-   cd Orbit
-   bash build.sh
-   ```
-
-3. Install and launch Orbit from the same Terminal window.
-
-   ```sh
-   ./Install.command
-   ```
-
-The installer verifies the locally signed build, copies it to `~/Applications/Orbit.app`, and opens it. To launch it again, use Spotlight or run `open "$HOME/Applications/Orbit.app"`.
-
-**First launch.** Look for the capsule icon in the macOS menu bar. Hover over the notch or select **Плеер** (Player), **Буфер** (Clipboard), or **Система** (System) from the menu. To start Orbit automatically, select **Запускать при входе в систему** (Launch at login).
+Hover over the notch or select **Плеер** (Player), **Буфер** (Clipboard), or **Система** (System) from the menu. To start Orbit automatically, select **Запускать при входе в систему** (Launch at login).
 
 ## Install the Chrome extension for YouTube Music
 
 The optional **Orbit for YouTube Music** extension lets Orbit control the YouTube Music tab directly and display track progress. It supports seeking when the track duration is available. You can use Orbit without the extension for other features, including Spotify and Apple Music controls.
 
-### 1. Connect Chrome to the installed app
+1. Download the **Orbit for YouTube Music** ZIP above and extract it. Move the **Orbit-YouTube-Music** folder somewhere permanent, such as Documents.
+2. Click the Orbit menu bar icon and select **Подключить Chrome…** (Connect Chrome). Orbit registers its bundled helper for your macOS account. Wait for the confirmation **OrbitMusic зарегистрирован**.
+3. In Google Chrome, open `chrome://extensions/`. Turn on **Developer mode** and click **Load unpacked**.
+4. Select the extracted **Orbit-YouTube-Music** folder containing `manifest.json`. Keep this folder in place while the extension is installed.
+5. Make sure **Orbit for YouTube Music** is enabled. Reload any open YouTube Music tabs and standalone YouTube Music windows.
 
-You'll need Google Chrome and Python 3. From the `Orbit` project folder, run the following commands.
-
-```sh
-bash Bridge/install.sh "$HOME/Applications/Orbit.app"
-open -R "$PWD/Extension"
-```
-
-The first command registers the app's `OrbitMusic` helper with Chrome for your macOS user. The second reveals the **Extension** folder in Finder.
-
-### 2. Load the extension
-
-1. In Google Chrome, open `chrome://extensions/`.
-2. Turn on **Developer mode** and click **Load unpacked**.
-3. Select the **Extension** folder highlighted in Finder. It contains `manifest.json`.
-4. Check that **Orbit for YouTube Music** is enabled. Reload any open YouTube Music tabs and standalone YouTube Music windows.
-
-Keep the **Extension** folder in place. Chrome loads the extension directly from that folder.
-
-### 3. Check playback
+### Check playback
 
 Open [YouTube Music](https://music.youtube.com/) in Chrome and play a song. Hover over the notch. Check that the title matches, then pause and resume the song from Orbit. For a track with a known duration, drag the progress slider and release it to seek.
 
-If the controls don't respond, check that **Треки и обложки** (Tracks and artwork) is enabled in Orbit. Rerun the registration command, click the extension's reload button on `chrome://extensions/`, and refresh YouTube Music. If you moved the project, load the **Extension** folder again from its new location.
+If the controls don't respond, check that **Треки и обложки** (Tracks and artwork) is enabled in Orbit. Choose **Подключить Chrome…** again, click the extension's reload button on `chrome://extensions/`, and refresh YouTube Music. If you moved the extension folder, load it again from its new location.
 
 ## Settings and privacy
 
@@ -72,16 +51,21 @@ If the controls don't respond, check that **Треки и обложки** (Trac
 - **Lock Screen.** **Плеер на экране блокировки** shows track details and controls when you lock your Mac during playback. Turn it off to keep those details off the Lock Screen.
 - **Trackpad.** Toggle **Жесты трекпада** to enable or disable two-finger gestures along the left edge for brightness, the right edge for volume, and the bottom edge for playback.
 
-## Update Orbit
+## Updates
 
-Quit Orbit from the menu bar using **Выйти из Orbit**. In the project folder you cloned from GitHub, run the following commands.
+Download the new app from [Releases](https://github.com/zeroche22/Orbit/releases/latest), quit Orbit, and replace the old app in Applications. If you use the extension, choose **Подключить Chrome…** again. To update the extension, replace its files in the same folder, click the reload icon on `chrome://extensions/`, and refresh YouTube Music.
+
+## Build from source (optional)
+
+Install Apple's Command Line Tools with `xcode-select --install` if needed. Then run the following in Terminal.
 
 ```sh
-git pull --ff-only
+git clone https://github.com/zeroche22/Orbit.git
+cd Orbit
 bash build.sh && ./Install.command
 ```
 
-The installer saves the previous app and prints its backup path in Terminal. If you use the Chrome extension, reload it on `chrome://extensions/` and refresh YouTube Music. If the app moved, repeat the helper registration step with the new app path.
+The installer copies Orbit to `~/Applications/Orbit.app` and launches it. For extension development, load the repository's `Extension` folder in Chrome.
 
 ## Development and testing
 
@@ -95,6 +79,6 @@ Run these commands from the project root.
 | `python3 Tests/bridge_memory.py` | Compare peak memory use of the built helper at 10,000 and 200,000 messages. |
 | `build/Orbit.app/Contents/MacOS/Orbit --check` | Run UI checks in a graphical session and save previews under `build/`. |
 
-To test the Chrome extension against the local release build, run `bash Bridge/install.sh` without an argument. This changes Chrome's helper path. Repeat the installed-app registration command when you switch back.
+To test the Chrome extension against the local release build, run `bash Bridge/install.sh` without an argument. This changes Chrome's helper path. This script requires Python 3. Choose **Подключить Chrome…** in the installed app when you switch back.
 
 For live playback diagnostics, quit Orbit, start a song, and run `build/Orbit.app/Contents/MacOS/Orbit --live-check`. Add `--preview` to save a screenshot of the player with the current track to `build/player.png`.

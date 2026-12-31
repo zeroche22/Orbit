@@ -73,6 +73,8 @@ final class Delegate: NSObject, NSApplicationDelegate {
         catalog.target = self
         catalog.state = model.catalog ? .on : .off
         menu.delegate = self
+        let chrome = menu.addItem(withTitle:"Подключить Chrome…", action:#selector(connectChrome(_:)), keyEquivalent:"")
+        chrome.target = self
         loginItem.target = self
         menu.addItem(loginItem)
         menu.addItem(.separator())
@@ -485,6 +487,21 @@ final class Delegate: NSObject, NSApplicationDelegate {
             precondition(!FullScreenVideoDetector.shouldHideForVideo(isFullScreenContext: true, bundleID: "ru.keepcoder.Telegram", browserProbe: .notBrowser, hasDisplaySleepLock: false))
             NSApp.terminate(nil)
         }
+    }
+    @objc func connectChrome(_ sender: NSMenuItem) {
+        let alert = NSAlert()
+        do {
+            let library = try FileManager.default.url(for: .libraryDirectory, in: .userDomainMask,
+                                                      appropriateFor: nil, create: false)
+            try ChromeSetup.register(app: Bundle.main.bundleURL, library: library)
+            alert.messageText = "OrbitMusic зарегистрирован"
+            alert.informativeText = "Загрузите или обновите расширение Orbit for YouTube Music на chrome://extensions/ и перезагрузите вкладку YouTube Music."
+        } catch {
+            alert.alertStyle = .warning
+            alert.messageText = "Не удалось подключить Chrome"
+            alert.informativeText = error.localizedDescription
+        }
+        alert.runModal()
     }
     @objc func toggleDetails(_ sender:NSMenuItem) {
         model.details.toggle()

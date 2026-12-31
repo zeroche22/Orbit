@@ -7,7 +7,8 @@ case "${1:-release}" in
   *) echo "Usage: bash build.sh [release|debug]" >&2; exit 2 ;;
 esac
 app="$out/Orbit.app/Contents"
-mkdir -p "$app/MacOS"
+mkdir -p "$app/MacOS" "$app/Resources"
+cp Bridge/id "$app/Resources/BridgeID"
 flags+=(-swift-version 5 -target arm64-apple-macos14.2 -module-cache-path "$PWD/build/cache")
 swiftc "${flags[@]}" Sources/*.swift -o "$app/MacOS/Orbit"
 cp Info.plist "$app/"
